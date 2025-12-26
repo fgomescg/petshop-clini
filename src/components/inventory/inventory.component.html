@@ -1,0 +1,98 @@
+
+<div class="container mx-auto">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-semibold text-gray-800">{{ 'inventory.title' | translate }}</h2>
+    <button (click)="openAddModal()" class="px-4 py-2 text-white bg-primary-600 rounded-md hover:bg-primary-700 focus:outline-none">
+      {{ 'inventory.addNewItem' | translate }}
+    </button>
+  </div>
+  <div class="bg-white rounded-lg shadow-md overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'inventory.table.productName' | translate }}</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'inventory.table.category' | translate }}</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'inventory.table.quantity' | translate }}</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'inventory.table.price' | translate }}</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ 'inventory.table.status' | translate }}</th>
+            <th scope="col" class="relative px-6 py-3">
+              <span class="sr-only">{{ 'inventory.table.actions' | translate }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          @for (item of inventory(); track item.id) {
+            <tr class="hover:bg-gray-50">
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ item.name }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ 'inventory.modal.categories.' + item.category.toLowerCase() | translate }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.quantity }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ item.price | currency }}</td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                @if (isLowStock(item)) {
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                    {{ 'inventory.status.lowStock' | translate }}
+                  </span>
+                } @else {
+                  <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                    {{ 'inventory.status.inStock' | translate }}
+                  </span>
+                }
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <a href="#" class="text-primary-600 hover:text-primary-900">{{ 'inventory.edit' | translate }}</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add Item Modal -->
+@if (isAddModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" (click)="closeAddModal()">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-lg mx-4" (click)="$event.stopPropagation()">
+      <div class="p-6 border-b flex justify-between items-center">
+        <h3 class="text-xl font-semibold text-gray-800">{{ 'inventory.modal.title' | translate }}</h3>
+        <button (click)="closeAddModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+      </div>
+      <form [formGroup]="itemForm" (ngSubmit)="onAddItemSubmit()">
+        <div class="p-6 space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">{{ 'inventory.modal.productName' | translate }}</label>
+            <input type="text" formControlName="name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+          </div>
+           <div>
+              <label class="block text-sm font-medium text-gray-700">{{ 'inventory.modal.category' | translate }}</label>
+              <select formControlName="category" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+                <option value="Vaccine">{{ 'inventory.modal.categories.vaccine' | translate }}</option>
+                <option value="Medication">{{ 'inventory.modal.categories.medication' | translate }}</option>
+                <option value="Food">{{ 'inventory.modal.categories.food' | translate }}</option>
+                <option value="Accessory">{{ 'inventory.modal.categories.accessory' | translate }}</option>
+              </select>
+            </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700">{{ 'inventory.modal.quantity' | translate }}</label>
+              <input type="number" formControlName="quantity" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">{{ 'inventory.modal.reorderLevel' | translate }}</label>
+              <input type="number" formControlName="reorderLevel" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">{{ 'inventory.modal.price' | translate }}</label>
+            <input type="number" formControlName="price" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+          </div>
+        </div>
+        <div class="p-4 bg-gray-50 text-right">
+          <button type="button" (click)="closeAddModal()" class="px-4 py-2 mr-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">{{ 'inventory.modal.cancel' | translate }}</button>
+          <button type="submit" [disabled]="itemForm.invalid" class="px-4 py-2 text-white bg-primary-600 rounded-md hover:bg-primary-700 disabled:bg-gray-400">{{ 'inventory.modal.save' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

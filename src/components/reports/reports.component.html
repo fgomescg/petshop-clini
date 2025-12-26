@@ -1,0 +1,77 @@
+
+<div class="container mx-auto">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-semibold text-gray-800">{{ 'reports.title' | translate }}</h2>
+  </div>
+
+  <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+    <h3 class="text-lg font-medium text-gray-900">{{ 'reports.generateTitle' | translate }}</h3>
+    <p class="mt-1 text-sm text-gray-600">{{ 'reports.generateSubtitle' | translate }}</p>
+    <div class="mt-4 flex space-x-4">
+      <button (click)="generateReport('daily')" class="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-md hover:bg-primary-700">{{ 'reports.daily' | translate }}</button>
+      <button (click)="generateReport('monthly')" class="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-md hover:bg-primary-700">{{ 'reports.monthly' | translate }}</button>
+      <button (click)="generateReport('annual')" class="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-md hover:bg-primary-700">{{ 'reports.annual' | translate }}</button>
+    </div>
+  </div>
+
+  @if (reportData(); as report) {
+    <div class="bg-white rounded-lg shadow-md animate-fade-in">
+      <div class="p-6 border-b">
+        <h3 class="text-xl font-semibold text-gray-800">{{ report.title }}</h3>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="p-4 bg-gray-50 rounded-lg">
+            <p class="text-sm font-medium text-gray-500">{{ 'reports.totalRevenue' | translate }}</p>
+            <p class="text-2xl font-bold text-green-600">{{ report.totalRevenue | currency }}</p>
+          </div>
+          <div class="p-4 bg-gray-50 rounded-lg">
+            <p class="text-sm font-medium text-gray-500">{{ 'reports.totalExpenses' | translate }}</p>
+            <p class="text-2xl font-bold text-red-600">{{ report.totalExpenses | currency }}</p>
+          </div>
+          <div class="p-4 bg-gray-50 rounded-lg">
+            <p class="text-sm font-medium text-gray-500">{{ 'reports.netProfit' | translate }}</p>
+            <p class="text-2xl font-bold text-gray-800">{{ report.netProfit | currency }}</p>
+          </div>
+          <div class="p-4 bg-gray-50 rounded-lg">
+            <p class="text-sm font-medium text-gray-500">{{ 'reports.totalAppointments' | translate }}</p>
+            <p class="text-2xl font-bold text-gray-800">{{ report.totalAppointments }}</p>
+          </div>
+        </div>
+        
+        <h4 class="text-lg font-semibold text-gray-700 mt-8 mb-4">{{ 'reports.appointmentDetails' | translate }}</h4>
+        <div class="border rounded-lg overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ 'reports.table.date' | translate }}</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ 'reports.table.client' | translate }}</th>
+                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ 'reports.table.service' | translate }}</th>
+                        <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">{{ 'reports.table.amount' | translate }}</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    @for (apt of report.appointments; track apt.id) {
+                        <tr>
+                            <td class="px-4 py-2 text-sm text-gray-600">{{ apt.date | date }}</td>
+                            <td class="px-4 py-2 text-sm font-medium text-gray-900">{{ apt.clientName }}</td>
+                            <td class="px-4 py-2 text-sm text-gray-600">{{ apt.service }}</td>
+                            <td class="px-4 py-2 text-sm font-semibold text-right text-gray-800">{{ apt.cost | currency }}</td>
+                        </tr>
+                    }
+                    @if (report.appointments.length === 0) {
+                        <tr>
+                           <td colspan="4" class="text-center p-6 text-gray-500">{{ 'reports.noData' | translate }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="text-center p-10 bg-white rounded-lg shadow-md">
+       <p class="text-gray-500">{{ 'reports.selectReport' | translate }}</p>
+    </div>
+  }
+</div>

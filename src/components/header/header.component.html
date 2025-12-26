@@ -1,0 +1,42 @@
+
+<header class="flex items-center justify-between h-20 px-6 bg-white border-b">
+  <h1 class="text-2xl font-semibold text-gray-700">{{ pageTitle() | translate }}</h1>
+  <div class="flex items-center">
+    <!-- Language Switcher -->
+    <div class="relative">
+      <button (click)="isLangDropdownOpen.set(!isLangDropdownOpen())" class="flex items-center p-2 text-gray-500 rounded-md hover:bg-gray-200 hover:text-gray-600 focus:outline-none">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m0 4V5m0 4v2m0 4V11m12 8l-4-4m0 0l-4 4m4-4v12" />
+        </svg>
+        <span class="ml-1 uppercase text-sm font-medium">{{ currentLanguage() }}</span>
+      </button>
+      @if(isLangDropdownOpen()) {
+        <div class="absolute right-0 mt-2 w-40 bg-white rounded-md shadow-lg z-20">
+          <a (click)="setLanguage('en')" href="javascript:void(0);" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">English</a>
+          <a (click)="setLanguage('pt-BR')" href="javascript:void(0);" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Português (Brasil)</a>
+        </div>
+      }
+    </div>
+
+    @if (currentUser(); as user) {
+      <div class="relative ml-4">
+        <div class="flex items-center space-x-3">
+          <div class="text-right">
+            <div class="font-semibold text-gray-800">{{ user.name }}</div>
+            <div class="text-xs font-medium text-gray-500 capitalize">{{ user.role }}</div>
+          </div>
+          <button class="flex text-sm border-2 border-transparent rounded-full focus:outline-none focus:border-gray-300">
+            <span class="inline-flex items-center justify-center h-10 w-10 rounded-full bg-primary-600">
+              <span class="font-medium leading-none text-white">{{ user.name.charAt(0) }}</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    }
+    <button (click)="logout()" class="ml-4 p-2 text-gray-500 rounded-md hover:bg-gray-200 hover:text-gray-600 focus:outline-none" [title]="'header.logout' | translate">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+      </svg>
+    </button>
+  </div>
+</header>

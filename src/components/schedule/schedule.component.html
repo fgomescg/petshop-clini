@@ -1,0 +1,99 @@
+
+<div class="flex flex-col h-full">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-2xl font-semibold text-gray-800">{{ 'schedule.title' | translate }} <span class="text-lg text-gray-500 font-normal">- {{ today | date:'fullDate' }}</span></h2>
+    <button (click)="openAddModal()" class="px-4 py-2 text-white bg-primary-600 rounded-md hover:bg-primary-700 focus:outline-none">
+      {{ 'schedule.newAppointment' | translate }}
+    </button>
+  </div>
+  <div class="flex-1 bg-white rounded-lg shadow-md overflow-hidden">
+    <div class="h-full flex flex-col">
+      <div class="grid grid-cols-[100px_1fr] border-b bg-gray-50">
+        <div class="p-4 text-left text-sm font-medium text-gray-500 uppercase">{{ 'schedule.time' | translate }}</div>
+        <div class="p-4 text-left text-sm font-medium text-gray-500 uppercase border-l">{{ 'schedule.appointments' | translate }}</div>
+      </div>
+      <div class="flex-1 overflow-y-auto">
+        @for (slot of timeSlots; track slot) {
+          <div class="grid grid-cols-[100px_1fr] border-b min-h-[80px]">
+            <div class="p-4 text-sm font-semibold text-gray-700 border-r">{{ slot }}</div>
+            <div class="p-2 space-y-2">
+              @for (apt of getAppointmentsForSlot(slot); track apt.id) {
+                <div class="p-2 rounded-lg bg-primary-100 border border-primary-200">
+                  <p class="font-bold text-primary-800 text-sm">{{ 'schedule.modal.services.' + (apt.service.charAt(0).toLowerCase() + apt.service.slice(1)).replace(' & ', '') | translate }}</p>
+                  <p class="text-xs text-primary-700">{{ apt.petName }} - {{ apt.clientName }}</p>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Appointment Modal -->
+@if (isAddModalOpen()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" (click)="closeAddModal()">
+    <div class="bg-white rounded-lg shadow-xl w-full max-w-lg mx-4" (click)="$event.stopPropagation()">
+      <div class="p-6 border-b flex justify-between items-center">
+        <h3 class="text-xl font-semibold text-gray-800">{{ 'schedule.modal.title' | translate }}</h3>
+        <button (click)="closeAddModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+      </div>
+      <form [formGroup]="appointmentForm" (ngSubmit)="onAddAppointmentSubmit()">
+        <div class="p-6 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700">{{ 'schedule.modal.client' | translate }}</label>
+              <select formControlName="clientId" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+                <option [ngValue]="null" disabled>{{ 'schedule.modal.selectClient' | translate }}</option>
+                @for (client of clients(); track client.id) {
+                  <option [value]="client.id">{{ client.name }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">{{ 'schedule.modal.pet' | translate }}</label>
+              <select formControlName="petId" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm disabled:bg-gray-100">
+                <option [ngValue]="null" disabled>{{ 'schedule.modal.selectPet' | translate }}</option>
+                @for (pet of availablePets(); track pet.id) {
+                  <option [value]="pet.id">{{ pet.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+           <div>
+              <label class="block text-sm font-medium text-gray-700">{{ 'schedule.modal.service' | translate }}</label>
+              <select formControlName="service" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+                <option value="Consultation">{{ 'schedule.modal.services.consultation' | translate }}</option>
+                <option value="Vaccination">{{ 'schedule.modal.services.vaccination' | translate }}</option>
+                <option value="Grooming">{{ 'schedule.modal.services.grooming' | translate }}</option>
+                <option value="Bath & Tidy">{{ 'schedule.modal.services.bathTidy' | translate }}</option>
+              </select>
+            </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700">{{ 'schedule.modal.date' | translate }}</label>
+              <input type="date" formControlName="date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700">{{ 'schedule.modal.time' | translate }}</label>
+              <input type="time" formControlName="time" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">{{ 'schedule.modal.cost' | translate }}</label>
+            <input type="number" formControlName="cost" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">{{ 'schedule.modal.notes' | translate }}</label>
+            <textarea formControlName="notes" rows="2" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm sm:text-sm"></textarea>
+          </div>
+        </div>
+        <div class="p-4 bg-gray-50 text-right">
+          <button type="button" (click)="closeAddModal()" class="px-4 py-2 mr-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50">{{ 'schedule.modal.cancel' | translate }}</button>
+          <button type="submit" [disabled]="appointmentForm.invalid" class="px-4 py-2 text-white bg-primary-600 rounded-md hover:bg-primary-700 disabled:bg-gray-400">{{ 'schedule.modal.save' | translate }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

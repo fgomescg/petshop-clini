@@ -1,0 +1,45 @@
+
+<div class="flex items-center justify-center min-h-screen bg-gray-50">
+  <div class="w-full max-w-md p-8 space-y-8 bg-white rounded-xl shadow-lg">
+    <div class="text-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 mx-auto text-primary-600" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm3.5 12.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm-7 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM12 6c-2.67 0-5 1.19-5 3.32 0 1.94 2.16 3.18 5 3.18s5-1.24 5-3.18C17 7.19 14.67 6 12 6zm0 13c-1.39 0-2.73-.3-3.95-.83.6-.95 1.77-1.54 3.09-1.54s2.49.59 3.09 1.54C14.73 18.7 13.39 19 12 19z"/>
+      </svg>
+      <h1 class="mt-4 text-3xl font-extrabold text-gray-900">{{ 'login.title' | translate }}</h1>
+      <p class="mt-2 text-sm text-gray-600">{{ 'login.subtitle' | translate }}</p>
+    </div>
+    <form class="mt-8 space-y-6" (ngSubmit)="onSubmit()" #loginForm="ngForm">
+      <div class="rounded-md shadow-sm -space-y-px">
+        <div>
+          <label for="email-address" class="sr-only">{{ 'login.emailPlaceholder' | translate }}</label>
+          <input id="email-address" name="email" type="email" autocomplete="email" required
+            class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-primary-500 focus:border-primary-500 focus:z-10 sm:text-sm"
+            [placeholder]="'login.emailPlaceholder' | translate" [ngModel]="email()" (ngModelChange)="email.set($event)">
+        </div>
+        <div>
+          <label for="password" class="sr-only">{{ 'login.passwordPlaceholder' | translate }}</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required
+            class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-primary-500 focus:border-primary-500 focus:z-10 sm:text-sm"
+            [placeholder]="'login.passwordPlaceholder' | translate" [ngModel]="password()" (ngModelChange)="password.set($event)">
+        </div>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="p-3 text-sm text-red-700 bg-red-100 rounded-md">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <div class="text-sm text-center">
+        <p class="font-medium text-gray-600">{{ 'login.demoCredentials' | translate }} <span class="font-bold text-primary-600">admin@petshop.com</span> {{ 'login.and' | translate }} {{ 'login.password' | translate }} <span class="font-bold text-primary-600">password</span></p>
+      </div>
+
+      <div>
+        <button type="submit"
+          class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+          {{ 'login.signInButton' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,5 @@
+{
+  "name": "Pet Shop Management System",
+  "description": "A comprehensive system for managing a pet shop, including client and pet records, appointment scheduling, inventory control, and financial reporting. This application simulates a complete management solution with a clean, modern interface.",
+  "requestFramePermissions": []
+}
